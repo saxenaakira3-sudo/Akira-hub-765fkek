@@ -1,0 +1,475 @@
+-- Wait for server stream synchronization safely
+if not game:IsLoaded() then
+game.Loaded:Wait()
+end
+-- Load the Premium Rayfield UI Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+-- Base Execution Context Global Enforcements
+getgenv().lilix = getgenv().lilix or nil
+getgenv().relix = getgenv().relix or nil
+getgenv().key = getgenv().key or nil
+getgenv().luarmor_api = getgenv().luarmor_api or nil
+getgenv().key_expire = getgenv().key_expire or nil
+getgenv().key_note = getgenv().key_note or nil
+getgenv().key_executions = getgenv().key_executions or nil
+-- Luraph Environment Call Backguards
+if not LPH_OBFUSCATED then
+LPH_JIT_MAX = function(...) return ... end
+LPH_NO_VIRTUALIZE = function(f) return f end
+LPH_NO_UPVALUES = function(...) return ... end
+LPH_CRASH = function(...) return ... end
+else
+print = function() end
+warn = function() end
+end
+-- Core Performance & Local Player Variables
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local SoundService = game:GetService("SoundService")
+local SpeedEnabled = false
+local CustomSpeed = 16
+local InfJumpEnabled = false
+local FruitESPEnabled = false
+local SpeedConnection, JumpConnection
+-- Optimization References
+local cloneref = cloneref or function(o) return o end
+local UISRef = cloneref(UserInputService)
+local RunRef = cloneref(RunService)
+local GameIdNum = game.GameId
+local GameIdStr = tostring(GameIdNum)
+local StorageFolder = workspace:FindFirstChild("Fruits") or workspace
+local IsMobile = UISRef.TouchEnabled and not UISRef.KeyboardEnabled and not UISRef.MouseEnabled
+getgenv().relix = IsMobile and true or false
+if hookfunction and hookmetamethod then getgenv().lilix = true else getgenv().lilix = false end
+-- ========================================================================
+-- [ CORE MULTI-ENGINE DATABASES ]
+-- ========================================================================
+-- Solix Hub Game Directory
+local SolixList = {
+["3808223175"] = { id = "4fe2dfc202115670b1813277df916ab2" }, -- Jujutsu Infinite
+["994732206"]  = { id = "e2718ddebf562c5c4080dfce26b09398" }, -- Blox Fruits
+["1511883870"] = { id = "fefdf5088c44beb34ef52ed6b520507c" }, -- Shindo Life
+["245662005"]  = { id = "21ad7f491e4658e9dc9529a60c887c6e" }, -- Jailbreak
+["7018190066"] = { id = "98f5c64a0a9ecca29517078597bbcbdb" }, -- Dead Rails
+["7326934954"] = { id = "00e140acb477c5ecde501c1d448df6f9" }, -- 99 Nights in the Forest
+["7671049560"] = { id = "c0b41e859f576fb70183206224d4a75f" }, -- The Forge
+["9363735110"] = { id = "4948419832e0bd4aa588e628c45b6f8d" }, -- Escape Tsunami For Brainrots!
+["5130394318"] = { id = "3e7a75a970118d0f0cf629369524dc7d" }, -- Bizarre Lineage
+["9186719164"] = { id = "892ccfefdc8834199a2a6e5856a8da67" }, -- Sailor Piece
+["9787206684"] = { id = "a29d0ba0c834bf7d9ccd4b615fce834f" }, -- Be a Lucky Block
+["9875383684"] = { id = "e29724bc620c1a6d1a45818c4f71b1d0" }, -- Be a Brainrot
+["4658598196"] = { id = "52cc23f3d78c16c959b080fca6d9cd54" }  -- Attack on Titan Revolution
+}
+-- Lumin Hub Game Directory
+local LuminList = {
+[8316902627] = "4d7df29859ef379950f122bf3fea94ab",
+[7671049560] = "6f9e8a4664c53863bafc2e0c13e69e47",
+[7436755782] = "7bf1f03799aa9d3196c456d9aeaa110b",
+[7709344486] = "76188791d560b8c6c0b7c105b04dd68b",
+[7750955984] = "fca0388338f00cccce61c6a475c750f8",
+[9266873836] = "aaf50c436feb7aaf18162f8ec557c3e5",
+[9363735110] = "eaf4ce2555854d313325d85b8261f851",
+[6035872082] = "b998b1e96517e83bd304425337d38e2b",
+[9344307274] = "ce85ccc31a76cc59e91bf8856bb5b008",
+[9570888371] = "f6c00892c741e2b9ffd3395997b76c8b",
+[9649298941] = "fa2592e7a31d24bd23204fc999172cc5",
+[9679625425] = "9dfd4278428457b5e30b838549f53010",
+[9509842868] = "a276fa539188a61718431eeb505435f3",
+[9186719164] = "03d177b251c89ee11c9b6b0e0c435294",
+[10004244222] = "bf5bd435930dfdca3f26835bffca3fba",
+[9792947201] = "bba02946dcae127cd2f4df345180588f"
+}
+local DefaultLuminId = "ed58a7c08024fcb2909098cc898418c1"
+-- [ RAYFIELD MASTER INTERFACE COMPILER ]
+local Window = Rayfield:CreateWindow({
+Name = "⚔️ Akira Hub | Universal Matrix v8 ⚔️",
+LoadingTitle = "Assembling Premium Repositories...",
+LoadingSubtitle = "Created by Gemini for Akira",
+ConfigurationSaving = { Enabled = false },
+KeySystem = false
+})
+-- Build UI Tabs
+local EngineTab = Window:CreateTab("Master Engines", 4483362458)
+local TrollTab = Window:CreateTab("C00LKID Troll", 4483362458)
+local GameTab = Window:CreateTab("Game Specifics", 4483362458)
+local UtilityTab = Window:CreateTab("Utility Suite", 4483362458)
+Rayfield:Notify({
+Title = "Welcome to Akira Hub v8!",
+Content = "Direct matrix loaded with zero keys required.",
+Duration = 5,
+Image = 4483362458
+})
+-- ========================================================================
+-- [ TAB 1: MASTER ENGINES (SOLIX & LUMIN KEYLESS DIRECT BYPASS) ]
+-- ========================================================================
+EngineTab:CreateSection("Keyless Engine Injectors")
+-- Solix Hub Direct Launch Button
+local SolixConfig = SolixList[GameIdStr]
+if SolixConfig then
+EngineTab:CreateButton({
+Name = "⚡ Launch Solix Engine (Direct Bypass)",
+Callback = function()
+Rayfield:Notify({Title = "Bypass Injector", Content = "Clearing local UI memory and firing Solix core...", Duration = 2})
+task.wait(0.6)
+Rayfield:Destroy()
+pcall(function()
+local LuarmorApi = loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
+LuarmorApi.script_id = SolixConfig.id
+LuarmorApi.load_script()
+end)
+end,
+})
+else
+EngineTab:CreateParagraph({Title = "Solix Engine Status", Content = "Game not listed in Solix directory index."})
+end
+-- Lumin Hub Direct Launch Button
+EngineTab:CreateButton({
+Name = "⚡ Launch Lumin Engine (Keyless Bypass)",
+Callback = function()
+Rayfield:Notify({Title = "Bypass Injector", Content = "Bypassing SDK checks and compiling Lumin...", Duration = 2})
+task.wait(0.6)
+Rayfield:Destroy()
+pcall(function()
+local TargetId = LuminList[GameIdNum] or DefaultLuminId
+local LuarmorApi = loadstring(game:HttpGet('https://sdkapi-public.luarmor.net/library.lua'))()
+LuarmorApi.script_id = TargetId
+LuarmorApi.load_script()
+end)
+end,
+})
+-- Speed Hub X Network Loader
+EngineTab:CreateButton({
+Name = "🚀 Launch Speed Hub X Network Stream",
+Callback = function()
+Rayfield:Notify({Title = "Nexus Injector", Content = "Querying live Speed Hub X GithHub repository...", Duration = 2})
+task.wait(0.5)
+local Success, SpeedHubList = pcall(function()
+return loadstring(game:HttpGet("https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/GameList.lua"))()
+end)
+if Success and type(SpeedHubList) == "table" then
+local TargetURL = SpeedHubList[GameIdNum]
+if TargetURL then
+Rayfield:Destroy()
+pcall(function()
+loadstring(game:HttpGet(TargetURL))()
+end)
+else
+Rayfield:Notify({Title = "Network Error", Content = "Game ID missing from Speed Hub directory.", Duration = 4})
+end
+else
+Rayfield:Notify({Title = "Fetch Error", Content = "GitHub link failed to respond.", Duration = 4})
+end
+end,
+})
+-- ========================================================================
+-- [ TAB 2: C00LKID TROLL MODULE (ELVIS & C00LKIDDKING REWORK) ]
+-- ========================================================================
+TrollTab:CreateSection("Server Disruption Protocols")
+TrollTab:CreateButton({
+Name = "👹 Execute Decal Spam (C00lkidd Sky)",
+Callback = function()
+local decalID = 8408806737
+local function exPro(root)
+for _, v in pairs(root:GetChildren()) do
+if v:IsA("Decal") and v.Texture ~= "http://www.roblox.com/asset/?id="..decalID then
+v.Parent = nil
+elseif v:IsA("BasePart") then
+v.Material = Enum.Material.Plastic
+v.Transparency = 0
+local One = Instance.new("Decal", v)
+local Two = Instance.new("Decal", v)
+local Three = Instance.new("Decal", v)
+local Four = Instance.new("Decal", v)
+local Five = Instance.new("Decal", v)
+local Six = Instance.new("Decal", v)
+One.Texture = "http://www.roblox.com/asset/?id="..decalID
+Two.Texture = "http://www.roblox.com/asset/?id="..decalID
+Three.Texture = "http://www.roblox.com/asset/?id="..decalID
+Four.Texture = "http://www.roblox.com/asset/?id="..decalID
+Five.Texture = "http://www.roblox.com/asset/?id="..decalID
+Six.Texture = "http://www.roblox.com/asset/?id="..decalID
+One.Face = Enum.NormalId.Front
+Two.Face = Enum.NormalId.Back
+Three.Face = Enum.NormalId.Right
+Four.Face = Enum.NormalId.Left
+Five.Face = Enum.NormalId.Top
+Six.Face = Enum.NormalId.Bottom
+end
+exPro(v)
+end
+end
+local function asdf(root)
+for _, v in pairs(root:GetChildren()) do
+asdf(v)
+end
+end
+exPro(workspace)
+asdf(workspace)
+local s = Lighting:FindFirstChild("Sky") or Instance.new("Sky")
+s.Name = "Sky"
+s.Parent = Lighting
+s.SkyboxBk = "http://www.roblox.com/asset/?id="..8408806737
+s.SkyboxDn = "http://www.roblox.com/asset/?id="..8408806737
+s.SkyboxFt = "http://www.roblox.com/asset/?id="..8408806737
+s.SkyboxLf = "http://www.roblox.com/asset/?id="..8408806737
+s.SkyboxRt = "http://www.roblox.com/asset/?id="..8408806737
+s.SkyboxUp = "http://www.roblox.com/asset/?id="..8408806737
+Lighting.TimeOfDay = "12:00:00"
+for _, v in pairs(Players:GetChildren()) do
+if v.Character and v.Character:FindFirstChild("Torso") then
+for i = 1, 3 do
+local emit = Instance.new("ParticleEmitter")
+emit.Parent = v.Character.Torso
+emit.Texture = "http://www.roblox.com/asset/?id=8408806737"
+emit.VelocitySpread = 20
+end
+end
+end
+task.spawn(function()
+while true do
+Lighting.Ambient = Color3.new(math.random(), math.random(), math.random())
+task.wait(0.2)
+Lighting.ShadowColor = Color3.new(math.random(), math.random(), math.random())
+task.wait(0.2)
+end
+end)
+end,
+})
+TrollTab:CreateButton({
+Name = "🩸 Summon JOHN DOE Event Sequence",
+Callback = function()
+local redSkyboxAssetId = "rbxassetid://1012887"
+local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky", Lighting)
+sky.SkyboxBk = redSkyboxAssetId
+sky.SkyboxDn = redSkyboxAssetId
+sky.SkyboxFt = redSkyboxAssetId
+sky.SkyboxLf = redSkyboxAssetId
+sky.SkyboxRt = redSkyboxAssetId
+sky.SkyboxUp = redSkyboxAssetId
+if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
+local detection = Instance.new("Decal")
+detection.Name = "juisdfj0i32i0eidsuf0iok"
+detection.Parent = ReplicatedStorage
+end
+local backgroundSound = SoundService:FindFirstChild("PersistentBGSound")
+if not backgroundSound then
+backgroundSound = Instance.new("Sound")
+backgroundSound.Name = "PersistentBGSound"
+backgroundSound.SoundId = "rbxassetid://19094700"
+backgroundSound.PlaybackSpeed = 0.221
+backgroundSound.Looped = true
+backgroundSound.Volume = 1
+backgroundSound.Parent = SoundService
+backgroundSound:Play()
+end
+TrollTab:CreateToggle({
+Name = "John Doe Audio Stream Mute/Play",
+CurrentValue = true,
+Callback = function(SoundValue)
+backgroundSound.Playing = SoundValue
+end,
+})
+local function setupCharacter(char)
+local hum = char:WaitForChild("Humanoid")
+local torso = char:WaitForChild("Torso") or char:WaitForChild("UpperTorso")
+local tool = Instance.new("Tool")
+tool.Name = "Slash"
+tool.RequiresHandle = false
+tool.Parent = Player.Backpack
+tool.Activated:Connect(function()
+local animation = Instance.new("Animation")
+animation.AnimationId = "rbxassetid://186934658"
+local track = hum:LoadAnimation(animation)
+track:Play()
+track:AdjustSpeed(2)
+local s = Instance.new("Sound", torso)
+s.SoundId = "rbxassetid://12222208"
+s:Play()
+end)
+end
+if Player.Character then setupCharacter(Player.Character) end
+Player.CharacterAdded:Connect(setupCharacter)
+end,
+})
+-- ========================================================================
+-- [ TAB 3: GAME SPECIFICS (SAILOR PIECE & FRUIT SNIPER) ]
+-- ========================================================================
+GameTab:CreateSection("Sailor Piece Modules")
+GameTab:CreateButton({
+Name = "⚓ Launch Sailor Piece Specialized Script (Kenniel123)",
+Callback = function()
+Rayfield:Notify({Title = "Akira Hub Loader", Content = "Fetching remote project files from GitHub...", Duration = 3})
+task.wait(0.6)
+Rayfield:Destroy()
+pcall(function()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Kenniel123/Sailor-Piece/refs/heads/main/Sailor%20Piece"))()
+end)
+end,
+})
+GameTab:CreateSection("Blox Fruits Server Snipers")
+local function TweenToTarget(targetCFrame)
+local character = Player.Character
+local hrp = character and character:FindFirstChild("HumanoidRootPart")
+if hrp then
+local distance = (hrp.Position - targetCFrame.p).Magnitude
+local speed = 150
+local tweenInfo = TweenInfo.new(distance / speed, Enum.EasingStyle.Linear)
+local tween = TweenService:Create(hrp, tweenInfo, {CFrame = targetCFrame})
+tween:Play()
+end
+end
+GameTab:CreateButton({
+Name = "🎯 Teleport to Nearest Real Spawned Fruit",
+Callback = function()
+local NearestFruit = nil
+local MinDistance = math.huge
+for _, object in pairs(StorageFolder:GetChildren()) do
+if object:IsA("Tool") or object:FindFirstChild("Handle") then
+if object.Name:find("Fruit") or object:FindFirstChild("Fruit") then
+local character = Player.Character
+local hrp = character and character:FindFirstChild("HumanoidRootPart")
+if hrp then
+local dist = (hrp.Position - object.Handle.Position).Magnitude
+if dist < MinDistance then
+MinDistance = dist
+NearestFruit = object
+end
+end
+end
+end
+end
+if NearestFruit and NearestFruit:FindFirstChild("Handle") then
+Rayfield:Notify({Title = "Target Locked", Content = "Flying safely to: " .. NearestFruit.Name, Duration = 4})
+TweenToTarget(NearestFruit.Handle.CFrame + Vector3.new(0, 3, 0))
+else
+Rayfield:Notify({Title = "Scan Complete", Content = "No real physical fruits spawned on this server.", Duration = 4})
+end
+end,
+})
+GameTab:CreateToggle({
+Name = "Enable World Fruit ESP Tracker",
+CurrentValue = false,
+Callback = function(Value)
+FruitESPEnabled = Value
+task.spawn(function()
+while FruitESPEnabled do
+for _, object in pairs(StorageFolder:GetChildren()) do
+if object:IsA("Tool") and (object.Name:find("Fruit") or object:FindFirstChild("Fruit")) and object:FindFirstChild("Handle") then
+if not object.Handle:FindFirstChild("FruitBillboard") then
+local Billboard = Instance.new("BillboardGui", object.Handle)
+Billboard.Name = "FruitBillboard"
+Billboard.Size = UDim2.new(0, 100, 0, 40)
+Billboard.AlwaysOnTop = true
+local TextLabel = Instance.new("TextLabel", Billboard)
+TextLabel.Size = UDim2.new(1, 0, 1, 0)
+TextLabel.BackgroundTransparency = 1
+TextLabel.Text = "🍎 " .. object.Name
+TextLabel.TextColor3 = Color3.fromRGB(255, 70, 70)
+TextLabel.Font = Enum.Font.SourceSansBold
+TextLabel.TextSize = 14
+end
+end
+end
+task.wait(2)
+end
+for _, object in pairs(StorageFolder:GetChildren()) do
+if object:IsA("Tool") and object:FindFirstChild("Handle") and object.Handle:FindFirstChild("FruitBillboard") then
+object.Handle.FruitBillboard:Destroy()
+end
+end
+end)
+end,
+})
+GameTab:CreateButton({
+Name = "🦊 Launch RedzHub Engine (Alternative Gacha & Farm)",
+Callback = function()
+Rayfield:Notify({Title = "Nexus Injector", Content = "Running RedzHub load sequences...", Duration = 2})
+task.wait(0.6)
+Rayfield:Destroy()
+pcall(function()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/huy384/redzHub/refs/heads/main/redzHub.lua"))()
+end)
+end,
+})
+-- ========================================================================
+-- [ TAB 4: UNIVERSAL UTILITY SUITE ]
+-- ========================================================================
+UtilityTab:CreateSection("Movement Tuning")
+UtilityTab:CreateToggle({
+Name = "Enable Speed Hack",
+CurrentValue = false,
+Callback = function(Value)
+SpeedEnabled = Value
+if SpeedEnabled then
+if not SpeedConnection then
+SpeedConnection = RunRef.RenderStepped:Connect(function()
+if SpeedEnabled and Player.Character and Player.Character:FindFirstChild("Humanoid") then
+Player.Character.Humanoid.WalkSpeed = CustomSpeed
+end
+end)
+end
+else
+if SpeedConnection then
+SpeedConnection:Disconnect()
+SpeedConnection = nil
+end
+if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+Player.Character.Humanoid.WalkSpeed = 16
+end
+end
+end,
+})
+UtilityTab:CreateSlider({
+Name = "Adjust Custom Speed Limit",
+Min = 16,
+Max = 250,
+CurrentValue = 50,
+Callback = function(Value) CustomSpeed = Value end,
+})
+UtilityTab:CreateToggle({
+Name = "Enable Infinite Jump",
+CurrentValue = false,
+Callback = function(Value)
+InfJumpEnabled = Value
+if InfJumpEnabled then
+if not JumpConnection then
+JumpConnection = UISRef.JumpRequest:Connect(function()
+if InfJumpEnabled and Player.Character and Player.Character:FindFirstChildOfClass("Humanoid") then
+Player.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
+end
+end)
+end
+else
+if JumpConnection then
+JumpConnection:Disconnect()
+JumpConnection = nil
+end
+end
+end,
+})
+UtilityTab:CreateSection("Global Multi-Tools")
+UtilityTab:CreateButton({
+Name = "✈️ Load Arceus X Fly Script",
+Callback = function()
+loadstring("\108\111\97\100\115\116\114\105\110\103\40\103\97\109\101\58\72\116\116\112\71\101\116\40\40\39\104\116\116\112\115\58\47\47\103\105\115\116\46\103\105\116\104\117\98\117\115\101\114\99\111\110\116\101\110\116\46\99\111\109\47\109\101\111\122\111\110\101\89\84\47\98\102\48\51\55\100\102\102\57\102\48\97\55\48\48\49\55\51\48\52\100\100\100\54\55\102\100\99\100\51\55\48\47\114\97\119\47\101\49\52\101\55\52\102\52\50\53\98\48\54\48\100\102\53\50\51\51\52\51\99\102\51\48\98\55\56\55\48\55\52\101\98\51\99\53\100\50\47\97\114\99\101\117\115\37\50\53\50\48\120\37\50\53\50\48\102\108\121\37\50\53\50\48\50\37\50\53\50\48\111\98\102\117\99\97\116\111\114\39\41\44\116\114\117\101\41\41\40\41\10\10")()
+end,
+})
+UtilityTab:CreateButton({
+Name = "🕵️‍♂️ Load SimpleSpy Beta Engine",
+Callback = function()
+loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/78n/SimpleSpy/main/SimpleSpyBeta.lua"))()
+end,
+})
+UtilityTab:CreateButton({
+Name = "🎯 Inject Open-Aimbot & ESP Engine",
+Callback = function()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/ttwizz/Open-Aimbot/master/source.lua", true))()
+end,
+})
+UtilityTab:CreateSection("System Telemetry")
+UtilityTab:CreateParagraph({Title = "Performance Metric", Content = "Framework Allocation: Direct Memory Event\nExecution Target: Akira Universal Matrix"})
